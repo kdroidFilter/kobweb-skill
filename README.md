@@ -17,3 +17,7 @@ cp -R kobweb web-perf ~/.claude/skills/
 1. Copy css2kobweb's `parsing/src/commonMain` to `css2kobweb-cli/src/commonMain`.
 2. In `css2kobweb-cli`, run `gradle jsProductionExecutableCompileSync`.
 3. Copy `build/compileSync/js/main/productionExecutable/kotlin/css2kobweb.js` to `kobweb/scripts/css2kobweb.cjs`.
+
+## License
+
+[MIT](LICENSE). `kobweb/scripts/css2kobweb.cjs` is also under MIT, Copyright (c) 2023 opLetter ([license](kobweb/scripts/css2kobweb.LICENSE)); it includes the Kotlin standard library (Apache 2.0).
