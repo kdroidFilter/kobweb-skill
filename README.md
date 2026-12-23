@@ -10,6 +10,15 @@ Five skills that teach AI coding agents, such as Claude Code, to work with [Kobw
 | [`kobweb-port`](kobweb-port/SKILL.md) | Making a first website of a Compose app that has none (Android, desktop, iOS): what a browser can do of it, the view models and data compiled for the browser, the design exported by the app itself, each screen compared with the app drawn off screen |
 | [`kobweb-pwa`](kobweb-pwa/SKILL.md) | Making a Kobweb site an installable app that works offline: manifest, service worker, a cache by the hash of each file, and the proof that every update reaches the visitors |
 
+## Examples
+
+Two real apps turned into Kobweb websites with these skills, by Claude Opus 5.6. Unofficial demos; the code is on the `kobweb` branch of each fork.
+
+| App | Skill | Original | Kobweb website | Code |
+|---|---|---|---|---|
+| KotlinConf, by JetBrains | `kobweb-migrate` | [Compose web app, on a canvas](https://jetbrains.github.io/kotlinconf-app/) | [Open](https://kdroidfilter.github.io/kotlinconf-app/) | [Fork](https://github.com/kdroidFilter/kotlinconf-app/tree/kobweb) |
+| Komi Store | `kobweb-port` | [Android and desktop app](https://github.com/komi-store/komi-store) | [Open](https://kdroidfilter.github.io/komi-store/) | [Fork](https://github.com/kdroidFilter/komi-store/tree/kobweb) |
+
 ## Install
 
 Paste this to your agent, and it installs them itself:
