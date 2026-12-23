@@ -1,6 +1,6 @@
 # Comparing with the reference
 
-`scripts/compare.mjs` has four modes, described in its head: `shoot` (takes both sides through a scenario), `diff` (measures pairs of pictures), `motion` (measures animations frame by frame), `load` (weight and time to content). `scripts/serve.mjs DIR PORT [base]` serves a production build.
+`scripts/compare.mjs` has five modes, described in its head: `shoot` (takes both sides through a scenario), `layout` (the texts that moved, in pixels: the fastest way to the first wrong height), `diff` (measures pairs of pictures), `motion` (measures animations frame by frame), `load` (weight and time to content). `scripts/serve.mjs DIR PORT [base]` serves a production build.
 
 ```bash
 S=<this skill's folder>/scripts
@@ -15,9 +15,12 @@ One file, the states of the inventory as functions. `page.side` tells where the 
 
 - **Same data.** `--replay DIR` records the answers of the listed hosts once and gives them to both sides. Everything but a GET is answered on the spot: a test never writes to a real server.
 - **Same time.** Fix the clock the app believes through `answer` or its own setting, or "now" moves between two runs.
+- **A variant shows what it is called.** Two variants with exactly the same figures are the same one: a dark theme with a setting of its own stayed light on both sides. Look at one picture of each before measuring.
+- **`open` writes the variant's storage again**: to test what a visitor finds the next time, `evaluate('location.reload()')`.
 - **Real events.** Clicks go through Chrome's mouse. A target is a point, a CSS selector or a text of the accessibility tree, which Compose gives for its canvas too. A text can be on screen twice: give the point then.
 - **The pointer rests** out of everything after each click (`away()`), or one side is hovered and the other is not.
 - **Wait for a text**, then for the network, then for the animations. A picture taken on a busy machine shows a moment, not a state: before looking for the cause of a surprising difference, take it again alone.
+- **Scrolled parts**: `bring('a title', 120)`, on both sides. The same wheel never goes as far in Compose and in a page.
 - **One Chrome per state**, eight at once at most.
 - A variant whose reference is another build names it: `urls: { before: 'http://localhost:8304' }`.
 

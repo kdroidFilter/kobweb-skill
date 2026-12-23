@@ -5,7 +5,13 @@
 //   compare.mjs diff DIR/before DIR/after                                     measures each pair, draws the differences
 //   compare.mjs motion DIR/before DIR/after                                   compares the animations, frame by frame, and
 //                                                                             draws them one above the other in DIR/strips
+//   compare.mjs layout DIR/before DIR/after                                   the texts that moved or changed size, from the
+//                                                                             states that called layout('name')
 //   compare.mjs load scenario.mjs before=URL after=URL [options]              weight and time to content, canvas or not
+//
+// --url compose://localhost:PORT drives a desktop app drawn off screen by ReferenceServer.kt instead of Chrome: same
+// actions but `evaluate`, `send` and the CSS selectors; the variant's `opening` goes to the app, with its size and `dark`; `open(address, { opening })` adds to it.
+// In Chrome, `open(address, { script })` runs a script before the page's: `Math.random = () => 0`, a `fetch` that never answers
 //
 // Options of shoot
 //   --out DIR           where the images go, in DIR/<side>/<variant>/ (default ./shots)
@@ -29,6 +35,7 @@
 //   replay: ['api.example.com'],
 //   answer: ({ method, url }) => method === 'POST' ? { status: 200, body: '' } : undefined,   // optional
 //   variants: { desktop: { width: 1280, height: 800, dark: false, storage: { theme: 'LIGHT' } }, phone: { … } },
+//             // `userAgent` and `platform` (navigator's) when the app shows something else on a phone
 //             // a variant of another build: urls: { before: 'http://localhost:8304' }
 //   states: {
 //     // Each state opens its own page. `side` is 'before' or 'after': the two apps may need other gestures.
@@ -208,8 +215,10 @@ async function shoot() {
         const variant = { width: 1280, height: 800, storage: {}, lang: 'en-US', ...scenario.variants[name] };
         const dir = path.join(opt.out, opt.side, name);
         mkdirSync(dir, { recursive: true });
-        await withPage(async (chrome) => {
-            const page = await prepare(chrome, variant, scenario);
+        const base = variant.urls?.[opt.side] ?? opt.url;
+        const native = base.startsWith('compose:');
+        await (native ? (run) => run() : withPage)(async (chrome) => {
+            const page = native ? prepareNative(base, variant) : await prepare(chrome, variant, scenario);
             for (const state of states) {
                 page.errors.length = 0;
                 try {
@@ -217,8 +226,28 @@ async function shoot() {
                         ...page.actions, side: opt.side, variant: name, state, scale: Number(opt.scale), ...variant,
                         shot: async (image) => {
                             if (!only.test(image)) return;
-                            const { data } = await chrome.send('Page.captureScreenshot', { format: 'png' });
-                            writeFileSync(path.join(dir, `${image}.png`), Buffer.from(data, 'base64'));
+                            writeFileSync(path.join(dir, `${image}.png`), await page.picture());
+                        },
+                        texts: page.texts,
+                        /** Scrolls until the text is at `top`: the two sides never scroll by the same amount for the same wheel. */
+                        bring: async (text, top = 120) => {
+                            let gain = 1, last;
+                            for (let i = 0; i < 25; i++) {
+                                const found = (await page.texts()).find((t) => t.text.toLowerCase() === text.toLowerCase());
+                                const off = found ? found.y - top : 500;
+                                if (Math.abs(off) < 1) return;
+                                if (found && last && last.off !== off) gain = Math.min(20, Math.max(0.1, last.asked / (last.off - off)));
+                                last = found && { off, asked: off * gain };
+                                await page.actions.wheel(off * gain);
+                                await page.actions.sleep(400);
+                            }
+                            throw new Error(`"${text}" never came to ${top}`);
+                        },
+                        /** Where each text is, for the mode `layout`. */
+                        layout: async (image) => {
+                            if (!only.test(image)) return;
+                            mkdirSync(path.join(dir, 'layout'), { recursive: true });
+                            writeFileSync(path.join(dir, 'layout', `${image}.json`), JSON.stringify(await page.texts()));
                         },
                         /** The same instants of an animation on both sides: a picture of the region every `step` ms of stopped time. */
                         frames: async (animation, { count = 24, step = 16, clip, start } = {}) => {
@@ -229,13 +258,8 @@ async function shoot() {
                             // The first picture is the rest, the others follow what `start` does
                             for (let i = 0; i <= count; i++) {
                                 if (i === 1) await start?.();
-                                if (i) await chrome.evaluate(`__clock.advance(${step})`);
-                                // Two real frames: what was drawn reaches the screen
-                                await new Promise((resolve) => setTimeout(resolve, 34));
-                                // The region is asked in the coordinates of the document
-                                const [left, top] = await chrome.evaluate('[scrollX, scrollY]');
-                                const { data } = await chrome.send('Page.captureScreenshot', { format: 'png', clip: { x: x + left, y: y + top, width, height, scale: 1 } });
-                                writeFileSync(path.join(folder, `${String(i * step).padStart(5, '0')}.png`), Buffer.from(data, 'base64'));
+                                if (i) await page.advance(step);
+                                writeFileSync(path.join(folder, `${String(i * step).padStart(5, '0')}.png`), await page.picture({ x, y, width, height }));
                             }
                         },
                     });
@@ -243,8 +267,8 @@ async function shoot() {
                 } catch (error) {
                     failed++;
                     console.log(`${opt.side} ${name} ${state}: FAILED ${error.message.slice(0, 400)}`);
-                    const { data } = await chrome.send('Page.captureScreenshot', { format: 'png' });
-                    writeFileSync(path.join(dir, `FAILED-${state}.png`), Buffer.from(data, 'base64'));
+                    // An app that did not open has no picture: the next states still run
+                    await page.picture().then((image) => writeFileSync(path.join(dir, `FAILED-${state}.png`), image), () => {});
                 }
             }
         });
@@ -267,6 +291,7 @@ async function prepare(chrome, variant, scenario) {
         source: `${CLOCK};Object.defineProperty(navigator, 'language', { get: () => ${JSON.stringify(variant.lang)} });
             Object.defineProperty(navigator, 'languages', { get: () => [${JSON.stringify(variant.lang)}] });`,
     });
+    if (variant.userAgent) await send('Emulation.setUserAgentOverride', { userAgent: variant.userAgent, platform: variant.platform, userAgentMetadata: variant.userAgentMetadata });
     if (opt.replay) {
         mkdirSync(opt.replay, { recursive: true });
         await send('Fetch.enable', { patterns: scenario.replay.map((host) => ({ urlPattern: `*://${host}/*` })) });
@@ -355,12 +380,12 @@ async function prepare(chrome, variant, scenario) {
         evaluate, sleep, send, find,
         waitFor, settled,
         /** Opens a page with an empty storage but the variant's, until a text is there and the requests are over. */
-        async open(address, { storage = {}, until, wait = 500 } = {}) {
+        async open(address, { storage = {}, until, wait = 500, script = '' } = {}) {
             const target = new URL(address, base).href;
             await send('Page.navigate', { url: 'about:blank' });
             await send('Storage.clearDataForOrigin', { origin: new URL(base).origin, storageTypes: 'local_storage,indexeddb' });
             const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-                source: `if (location.origin !== 'null') Object.entries(${JSON.stringify({ ...variant.storage, ...storage })}).forEach(([k, v]) => localStorage.setItem(k, v))`,
+                source: `${script};if (location.origin !== 'null') Object.entries(${JSON.stringify({ ...variant.storage, ...storage })}).forEach(([k, v]) => localStorage.setItem(k, v))`,
             });
             await send('Page.navigate', { url: target });
             if (until) await waitFor(until);
@@ -401,7 +426,109 @@ async function prepare(chrome, variant, scenario) {
         },
         phone,
     };
-    return { errors, actions };
+    const picture = async (region) => {
+        // The region is asked in the coordinates of the document
+        const [left, top] = region ? await evaluate('[scrollX, scrollY]') : [];
+        const clip = region && { ...region, x: region.x + left, y: region.y + top, scale: 1 };
+        const { data } = await send('Page.captureScreenshot', { format: 'png', clip });
+        return Buffer.from(data, 'base64');
+    };
+    // Two real frames after the step: what was drawn reaches the screen
+    const advance = async (ms) => { await evaluate(`__clock.advance(${ms})`); await sleep(34); };
+    // The box of a text is the one of the element that holds nothing else
+    const texts = () => evaluate(`[...document.querySelectorAll('body *')].flatMap((e) => {
+        const text = e.childElementCount ? '' : e.textContent.trim(), r = e.getBoundingClientRect();
+        if (!text || !r.width || !r.height || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
+        return [{ text, x: r.x, y: r.y, width: r.width, height: r.height }];
+    })`);
+    return { errors, actions, picture, advance, texts };
+}
+
+/** The same actions on an app drawn off screen by ReferenceServer.kt. */
+function prepareNative(base, variant) {
+    const post = async (route, body = {}) => {
+        const response = await fetch(`${base.replace('compose:', 'http:')}/${route}`, { method: 'POST', body: JSON.stringify(body) });
+        const answer = Buffer.from(await response.arrayBuffer());
+        if (!response.ok) throw new Error(`${route}: ${answer.toString().slice(0, 300)}`);
+        return answer;
+    };
+    const phone = variant.width < 600;
+    const tree = async () => JSON.parse((await post('tree')).toString());
+    const inside = (n) => n.width && n.height && n.y + n.height / 2 > 0 && n.y + n.height / 2 < variant.height && n.x + n.width / 2 > 0 && n.x + n.width / 2 < variant.width;
+    const find = async (target, { nth = 0, timeout = 8000 } = {}) => {
+        if (Array.isArray(target)) return target;
+        if (target.startsWith('css:')) throw new Error(`no selector in a native app: ${target}`);
+        const deadline = Date.now() + timeout;
+        for (;;) {
+            const found = (await tree()).filter((n) => inside(n) && n.texts.some((t) => t.trim() === target));
+            if (found.length > nth) return [found[nth].x + found[nth].width / 2, found[nth].y + found[nth].height / 2];
+            if (Date.now() > deadline) throw new Error(`nothing to point at: ${target}`);
+            await sleep(100);
+        }
+    };
+    const waitFor = async (text, timeout = 15000) => {
+        const deadline = Date.now() + timeout;
+        while (!(await tree()).some((n) => n.texts.some((t) => t.includes(text)))) {
+            if (Date.now() > deadline) throw new Error(`never shown: ${text}`);
+            await sleep(100);
+        }
+    };
+    const pointer = (type, [x, y], more = {}) => post('pointer', { type, x, y, ...more });
+    const away = () => pointer('move', [variant.width - 1, variant.height / 2]);
+    const none = (name) => () => { throw new Error(`${name}: not in a native app`); };
+    const actions = {
+        find, waitFor, sleep, away, phone, evaluate: none('evaluate'), send: none('send'),
+        /** The app says nothing of its requests: a moment is all there is. */
+        settled: (ms = 500) => sleep(ms * 2),
+        async open(address, { until, wait = 500, opening } = {}) {
+            await post('open', { width: variant.width, height: variant.height, scale: Number(opt.scale), dark: !!variant.dark, touch: phone, address, ...variant.opening, ...opening });
+            if (until) await waitFor(until);
+            await sleep(wait * 2);
+            await away();
+        },
+        async click(target, options) {
+            const point = await find(target, options);
+            for (const type of ['move', 'down', 'up']) await pointer(type, point);
+        },
+        hover: async (target, options) => pointer('move', await find(target, options)),
+        async drag(from, to) {
+            await pointer('move', from);
+            await pointer('down', from);
+            for (let i = 1; i <= 8; i++) await pointer('move', from.map((v, k) => v + ((to[k] - v) * i) / 8));
+            await pointer('up', to);
+        },
+        wheel: (deltaY, at = [variant.width / 2, variant.height / 2]) => pointer('scroll', at, { deltaY }),
+        type: (text) => post('type', { text }),
+        key: (key) => post('key', { key }),
+        clock: { freeze: () => post('freeze'), advance: (ms) => post('advance', { ms }), release: () => post('release') },
+    };
+    const texts = async () => (await tree()).flatMap(({ texts: [text], x, y, width, height }) => (width && height ? [{ text: text.trim(), x, y, width, height }] : []));
+    return { errors: [], actions, texts, picture: (region) => post('shot', region), advance: (ms) => post('advance', { ms }) };
+}
+
+/** The texts of both sides, matched by what they say and their order: what moved by more than half a pixel. */
+function layout([before, after]) {
+    const only = new RegExp(opt.only);
+    for (const variant of readdirSync(before)) {
+        const folder = path.join(before, variant, 'layout');
+        if (!existsSync(folder)) continue;
+        for (const file of readdirSync(folder).filter((f) => only.test(f))) {
+            const other = path.join(after, variant, 'layout', file);
+            if (!existsSync(other)) continue;
+            const left = JSON.parse(readFileSync(other, 'utf8'));
+            console.log(`${variant} ${file.replace('.json', '')}: text | x y width height before | moved by`);
+            const plain = (text) => text.toLowerCase();
+            for (const b of JSON.parse(readFileSync(path.join(folder, file), 'utf8'))) {
+                const at = left.findIndex((a) => plain(a.text) === plain(b.text));
+                const box = ['x', 'y', 'width', 'height'];
+                const show = (values) => values.map((v) => Number(v.toFixed(1))).join(' ');
+                const a = at < 0 ? null : left.splice(at, 1)[0];
+                const moved = a && box.map((k) => a[k] - b[k]);
+                if (!a || moved.some((d) => Math.abs(d) > 0.5)) console.log(`  ${b.text.slice(0, 40)} | ${show(box.map((k) => b[k]))} | ${a ? show(moved) : 'MISSING'}`);
+            }
+            for (const a of left) console.log(`  ${a.text.slice(0, 40)} | only after, at ${Math.round(a.x)} ${Math.round(a.y)}`);
+        }
+    }
 }
 
 // Runs in a blank page: the share of the pixels that differ, and of the 4 px blocks, whose average doesn't see how
@@ -609,5 +736,6 @@ async function load() {
 if (mode === 'shoot') await shoot();
 else if (mode === 'load') { await load(); process.exit(0); }
 else if (mode === 'motion') { await motion(); process.exit(0); }
+else if (mode === 'layout') layout(args);
 else if (mode === 'diff') { await diff(); process.exit(0); }
 else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\nimport ')[0].split('\n').slice(1).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));

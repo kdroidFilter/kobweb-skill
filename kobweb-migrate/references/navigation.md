@@ -33,15 +33,17 @@ class PageEntry(val id: Int) : ViewModelStoreOwner {
 }
 ```
 
-Limit their number (30, say). The pages then write `viewModel` calls much as the Compose screens did.
+Another holder of state than a `ViewModel` (a Decompose component, a store) is kept the same way: one per entry, destroyed with it. Limit their number (30, say). The pages then write `viewModel` calls much as the Compose screens did.
 
 ## What to know of Kobweb's router
 
 - A page is recreated when its path changes, not when its query does: a search in `?q=` keeps the page alive. Read it from `ctx.route.queryParams`, write it with `REPLACE` while typing.
+- `pages/things/Index.kt` has the address `/things/`, with its slash. For `/things` beside `/things/{id}`: `pages/Things.kt` and `pages/things/Id.kt`.
 - `Anchor` navigates by itself; a second `onClick` navigating too does it twice.
 - `rememberPageContext()` does not exist yet in `@App`: use `window.location`.
 - A file-level annotation (`@file:Layout`) belongs in one file of the package.
-- **The addresses with an identity are not exported** (`/things/{id}`): opened directly on a static host, they are an empty 404, while all goes well on the development server. Export one of them as the page of unknown addresses, `kobweb.app.export { addExtraRoute("/things/0", exportPath = "404.html") }`, and open one on the exported site to check.
+- **The addresses with an identity are not exported** (`/things/{id}`): opened directly on a static host, they are an empty 404, while all goes well on the development server. Export one of them as the page of unknown addresses, `kobweb.app.export { addExtraRoute("/things/0", exportPath = "404.html") }`, and open one on the exported site to check. A page of 44 bytes there is an export that failed in silence (seen in 0.25.1): when the exported pages hold no content of their own, copy `index.html` to `404.html` in a `doLast` of `kobwebExport`.
+- The export leaves its own server running, on the site's port or the next free one: `kobwebStop` after each export, or it answers in place of the exported files, and the next export fails.
 - During the export (`AppGlobals.isExporting`) no redirection: the page to export would be another one.
 
 ## Scrolling

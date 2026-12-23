@@ -4,6 +4,7 @@ The `kobweb` skill's `build.md` has Gradle, `conf.yaml`, the head and the export
 
 - Kobweb's Gradle plugin, Kotlin, the Compose runtime and `html-core` must agree. Take the project's Kotlin version, then the Kobweb version built for it ([COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md)), then override the Compose artifacts to the version the common module uses.
 - With an older Kobweb than the `kobweb` skill's, some of its APIs are missing: the sources jar on Maven Central (`…-js-<version>-sources.jar`) decides.
+- The path of the script in `conf.yaml` depends on Kobweb's version: `build/kotlin-webpack/js/developmentExecutable/<name>.js` in 0.24 and 0.25, `build/kobweb/bundle/…` in 0.26.
 - `silk-foundation` alone (`com.varabyte.kobweb:silk-foundation`): the app brings its own widgets. Then `<html>` **must** carry the class `silk-light` or `silk-dark`, even in an app of one theme: every `CssStyle` is written under it, and without it none applies, silently. `SilkApp` used to put it.
 
 ```kotlin

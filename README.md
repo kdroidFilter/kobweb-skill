@@ -1,19 +1,20 @@
 # Kobweb skills
 
-Three skills that teach AI coding agents, such as Claude Code, to work with [Kobweb](https://github.com/varabyte/kobweb). Checked against Kobweb 0.26. Unofficial.
+Four skills that teach AI coding agents, such as Claude Code, to work with [Kobweb](https://github.com/varabyte/kobweb). Checked against Kobweb 0.26. Unofficial.
 
 | Skill | What it is for |
 |---|---|
 | [`kobweb`](kobweb/SKILL.md) | Writing idiomatic Kobweb: typed styles instead of raw CSS, widgets, pages and layouts, build and export, API routes, and the common traps |
 | [`kobweb-perf`](kobweb-perf/SKILL.md) | Making a Kobweb site faster: measure it, find what is slow (export, Silk, script, Compose HTML, requests, server), fix it, measure again |
 | [`kobweb-migrate`](kobweb-migrate/SKILL.md) | Turning a Compose web app (Compose Multiplatform on a canvas, or Compose HTML) into a Kobweb website: the logic and view models shared, each screen a real page, the look and the animations compared frame by frame with the original |
+| [`kobweb-port`](kobweb-port/SKILL.md) | Making a first website of a Compose app that has none (Android, desktop, iOS): what a browser can do of it, the view models and data compiled for the browser, the design exported by the app itself, each screen compared with the app drawn off screen |
 
 ## Install
 
 Paste this to your agent, and it installs them itself:
 
 ```
-Install the Kobweb skills from https://github.com/kdroidFilter/kobweb-skill: clone the repository in a temporary folder, copy its `kobweb`, `kobweb-perf` and `kobweb-migrate` folders to your skills folder (`~/.claude/skills/` for Claude Code), replacing any older version of these three only, then check that the three SKILL.md files are there and tell me how to use them.
+Install the Kobweb skills from https://github.com/kdroidFilter/kobweb-skill: clone the repository in a temporary folder, copy its `kobweb`, `kobweb-perf`, `kobweb-migrate` and `kobweb-port` folders to your skills folder (`~/.claude/skills/` for Claude Code), replacing any older version of these four only, then check that the four SKILL.md files are there and tell me how to use them.
 ```
 
 Or by hand, for Claude Code:
@@ -21,7 +22,7 @@ Or by hand, for Claude Code:
 ```bash
 git clone https://github.com/kdroidFilter/kobweb-skill.git
 mkdir -p ~/.claude/skills
-cp -R kobweb-skill/kobweb kobweb-skill/kobweb-perf kobweb-skill/kobweb-migrate ~/.claude/skills/
+cp -R kobweb-skill/kobweb kobweb-skill/kobweb-perf kobweb-skill/kobweb-migrate kobweb-skill/kobweb-port ~/.claude/skills/
 ```
 
 To have them in one project only, copy them to its `.claude/skills/` folder instead.
@@ -33,7 +34,8 @@ Claude picks the right skill by itself. You can also call one:
 ```
 /kobweb review the styles of this page
 /kobweb-perf the home page is slow on a phone
-/kobweb-migrate make a website of this Compose app
+/kobweb-migrate make a website of this Compose web app
+/kobweb-port give this Android app a website
 ```
 
 ## Tools
@@ -59,6 +61,18 @@ node kobweb-migrate/scripts/compare.mjs shoot scenario.mjs --side before --url h
 node kobweb-migrate/scripts/compare.mjs shoot scenario.mjs --side after --url http://localhost:8302
 node kobweb-migrate/scripts/compare.mjs diff shots/before shots/after
 node kobweb-migrate/scripts/compare.mjs motion shots/before shots/after
+```
+
+**Draw a Compose app without a window**, driven over HTTP by the same scenario, on the JVM: [`ReferenceServer.kt`](kobweb-port/scripts/reference/ReferenceServer.kt) in the app's test sources, then:
+
+```bash
+node kobweb-migrate/scripts/compare.mjs shoot scenario.mjs --side before --url compose://localhost:8501
+```
+
+**Find the regular expressions that a browser refuses** in the code shared with it:
+
+```bash
+node kobweb-port/scripts/regexes.mjs core/data
 ```
 
 **Convert a `composeResources` folder**: vectors to SVG or Kotlin, strings and plurals to Kotlin:

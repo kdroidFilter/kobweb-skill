@@ -92,6 +92,7 @@ A `LazyColumn` of some hundreds of items is a plain `forEach` with `key(item.id)
 | `scrollToItem`, `animateScrollToItem` | `window.scrollTo(ScrollToOptions(top = …, behavior = …))`, less the header's height |
 | `stickyHeader` | `position: sticky` |
 | the first item held in place when items change above it | by hand: measure it before the change and after, scroll by the difference. A `LazyColumn` does it by key |
+| `Arrangement.spacedBy` around a child that can be empty | the empty child stays: Compose counts its gap |
 | `Modifier.animateItem` | see `motion.md` |
 | `LazyRow`, `HorizontalPager` | `overflow-x: auto` with `scroll-snap-type` |
 | `pullToRefresh` | the browser's own reload |
@@ -121,7 +122,7 @@ What a pointer does, a keyboard must do: an area one drags takes `tabIndex(0)`, 
 
 - A still drawing (chart, badge, map) → SVG in the page: sharp, selectable, colored by CSS.
 - An animated scene → `<canvas>` with the scene of the common code. Size it in device pixels, draw from one `requestAnimationFrame`, and stop it when it leaves the screen or the page is hidden.
-- `Brush.linearGradient` → `linearGradient(…)`; `Brush.radialGradient` → `radialGradient(…)`; `ColorFilter.tint` → `currentColor`, or `mask`.
+- `Brush.linearGradient` → `linearGradient(…)`, but in a box that is not square Compose's default direction is the diagonal itself, and CSS's `to bottom right` is not: `container-type: size` on the box, and in its `::before` `linear-gradient(calc(90deg + atan2(100cqh, 100cqw)), …)`; `Brush.radialGradient` → `radialGradient(…)`; `ColorFilter.tint` → `currentColor`, or `mask`.
 - `AsyncImage` → `Img` with `loading="lazy"` (Chrome still loads some screens ahead: files at the size they are drawn, `srcset`, count more), `alt`, and a size known before it loads. `ContentScale.Crop` → `ObjectFit.Cover`, `Fit` → `Contain` (which enlarges, as `Fit` does; `ScaleDown` is `Inside`), `crossfade(true)` → 200 ms of opacity on `load`, unless `complete`.
 - `AnimatedImageVector`, Lottie → an SVG with CSS animations when it is simple, else Lottie's web player, loaded late.
 
@@ -133,7 +134,22 @@ What a pointer does, a keyboard must do: an area one drags takes `tabIndex(0)`, 
 - An inline modifier beats the classes: what varies with a media query or a state is all in the `CssStyle`.
 - `Column`, `Row` and `Box` of Kobweb bring classes of their own; on a link or a button, set `display`, `flexDirection` and `alignItems` in its style instead of borrowing them.
 - A flexible child does not go under the width of its content: `minWidth(0.px)`; an icon shrinks: `flexShrink(0)`.
+- `registerStyle("a, button") { focusVisible { … } }` puts the suffix on the last selector only, and every link is outlined: `:is(a, button)`.
 - What is hidden and absolute still widens the page: `display: none`, not `opacity: 0`.
+- A decoration in `::before`, positioned, is painted over the content that is not: `z-index: -1` on it, `isolation: isolate` on its parent.
+- The last parameter of a component takes the trailing lambda: with `onRemove` after `onClick`, `Chip("x") { … }` compiles and the chip does nothing. Click every control once.
+- A CSS shadow is cut under its box: behind a translucent face (a disabled button), paint it back.
+- `clip-path` on an SVG `<g>` is measured from the drawing with its strokes: put it on the `<svg>`.
+
+### Dialogs and fields
+
+- The browser gives `<dialog>` a margin, a border, a padding and a `max-width` and `max-height` a little under the window: undo them all.
+- `showModal()` focuses the first field, which opens a phone's keyboard: `tabIndex(-1)` and `focus()` on the dialog itself.
+- A `<dialog>` that Compose removes gives the focus back to nobody: keep the element that opened it, and focus it.
+- `popover="auto"` closes at the press, and the click that follows on its button opens it again: ignore a click within 250 ms of the close.
+- Material's sizes are the content's: a sheet's 85 % is without its handle, a dialog keeps 280 to 560 px. Scrims: 32 % under Material's sheets, 60 % under a desktop `Dialog`.
+- `field-sizing: content` ignores `rows`: `min-height` in `lh`.
+- A field whose `value` is written again at each letter loses its caret; one with `defaultValue` alone opens with the caret at 0. Write the value only when it differs from the field's.
 
 ## Without equivalent
 

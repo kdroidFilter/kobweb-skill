@@ -141,6 +141,8 @@ fun PageComposed(path: String) {
 
 `animateItem` = FLIP: before the change, keep the rectangle of each item on screen, by key (in composition, in a `remember(keys)`); after it (`DisposableEffect(keys)`), animate `translate` from the old place to the new one, opacity for the new items, and put those that left back as `position: fixed` for the time of their exit. A change *above* the list moves its items too: a filter panel that opens.
 
+When items only slide, one `MutationObserver` on the list does it for all of them: it runs after the change and before the paint, compares each item's `offsetLeft`/`offsetTop` with the ones kept, and animates `translate` with `composite: "add"`, so that a second change adds to a slide not finished. A `ResizeObserver` keeps the places again without animating. Pass its options as `json("childList" to true, "subtree" to true)`: Kotlin's `MutationObserverInit(…)` carries a null `attributeFilter`, which the browser refuses.
+
 ## Hover, press, tooltip
 
 - **Ripple**: hovered, a veil of the content color at 8 %, in 15 ms; focused 10 %; pressed, a wave of 10 % growing from the pointer for 225 ms, gone in 150 ms after its end. `::after` for the veil; one `pointerdown` listener on the document, which adds an element, for all the waves. These are Material 3's. Material 2: 4, 12 and 12 % on dark content, 8, 24 and 24 % on light content, and text is black at 87 %. An app without Material has its own `Indication`: read it.

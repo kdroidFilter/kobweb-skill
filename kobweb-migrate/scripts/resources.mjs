@@ -204,7 +204,7 @@ if (texts.size) {
     };
     const filled = (text, names) => literal(text).replace(/%(?:(\d+)\\\$)?([sdf])/g, (_, i) => `\${${names(Number(i ?? 1))}}`).replace(/\$\{(\w+)\}(?!\w)/g, '$$$1');
     const members = [...texts].sort(([a], [b]) => a.localeCompare(b)).map(([name, { kind, by }]) => {
-        const perLanguage = languages.map((l) => by[l] ?? by[opt.default]);
+        const perLanguage = languages.map((l) => by[l] ?? by[opt.default] ?? Object.values(by)[0]);
         const pick = (values) => values.every((v) => v === values[0]) ? values[0] : `pick(${values.join(', ')})`;
         if (kind === 'string-array') return `    val ${camel(name)}: List<String> get() = ${pick(perLanguage.map((l) => `listOf(${l.map(literal).join(', ')})`))}`;
         if (kind === 'plurals') {
