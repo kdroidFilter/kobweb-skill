@@ -7,7 +7,7 @@ description: Idiomatic Kobweb (Compose HTML, Silk, CssStyle, Modifier) in Kotlin
 
 The rule under all the others: **typed first**. A CSS value is a Kotlin value until Kobweb has no type for it. Checked against Kobweb 0.26; on another version, the sources of the `kobweb-compose`, `compose-html-ext`, `browser-ext` and `silk-foundation` artifacts decide. They also decide over the official docs, whose examples lag in places.
 
-Before writing `property("x", …)` or `js("…")`, search those sources for the API. For a block of CSS, [css2kobweb](https://opletter.github.io/css2kobweb/) gives a first draft; review it against this page.
+Before writing `property("x", …)` or `js("…")`, search those sources for the API. For a whole block of CSS, start from the converter's draft (next section).
 
 Read the matching reference before touching its area:
 
@@ -41,6 +41,19 @@ Read the matching reference before touching its area:
 | `js("encodeURIComponent")(x)` | `encodeURIComponent(x)` (`browser.uri`) |
 | `localStorage.getItem("k")?.toIntOrNull()` | `val Key = IntStorageKey("k")`, `localStorage.getItem(Key)` (`browser.storage`), under the same key name: users keep their data |
 | a whole browser class built through `js("new X(…)")` | an `external class X` |
+
+## Porting a block of CSS
+
+```bash
+node <this skill's folder>/scripts/css2kobweb.cjs styles.css    # or the CSS on stdin
+```
+
+It prints the `CssStyle`, `Modifier` and `Keyframes` code of [css2kobweb](https://opletter.github.io/css2kobweb/), without imports: a draft, to finish in this order.
+
+1. Do by hand each line of its last comment, `TO REDO BY HAND`: what it drops (`@media`, nested rules, `!important`) or gets wrong (variables, `color-mix`, several shadows).
+2. Import `Color`, `AlignItems` and `JustifyContent` from Kobweb by name; the rest can come from the wildcards.
+3. Compile. It targets Kobweb 0.23 and turns a property it doesn't know into a modifier of the same name, which may not exist: `mask(…)`, `insetInlineStart(…)`. An integer in `cubicBezier` needs its `.0`. A shadow without spread needs `color = …` named.
+4. Review against this page: names (`sharedModifier1`), `cssRule(":hover::before")` → `(hover + before)`, repeated values → a `val`.
 
 ## When raw is right
 

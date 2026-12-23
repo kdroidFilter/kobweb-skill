@@ -7,3 +7,11 @@ Install it for Claude Code:
 ```bash
 cp -R kobweb ~/.claude/skills/
 ```
+
+## The CSS converter
+
+`kobweb/scripts/css2kobweb.cjs` is [css2kobweb](https://github.com/opletter/css2kobweb) by opletter (MIT) compiled for Node, with a command line (`css2kobweb-cli/`) that lists what the conversion loses. To rebuild it:
+
+1. Copy css2kobweb's `parsing/src/commonMain` to `css2kobweb-cli/src/commonMain`.
+2. In `css2kobweb-cli`, run `gradle jsProductionExecutableCompileSync`.
+3. Copy `build/compileSync/js/main/productionExecutable/kotlin/css2kobweb.js` to `kobweb/scripts/css2kobweb.cjs`.

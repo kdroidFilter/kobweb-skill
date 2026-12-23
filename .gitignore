@@ -1,0 +1,5 @@
+css2kobweb-cli/build/
+css2kobweb-cli/.gradle/
+css2kobweb-cli/.kotlin/
+css2kobweb-cli/kotlin-js-store/
+css2kobweb-cli/src/commonMain/
