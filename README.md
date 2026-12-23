@@ -9,7 +9,13 @@ Two skills that teach AI coding agents, such as Claude Code, to work with [Kobwe
 
 ## Install
 
-For Claude Code:
+Paste this to your agent, and it installs them itself:
+
+```
+Install the Kobweb skills from https://github.com/kdroidFilter/kobweb-skill: clone the repository in a temporary folder, copy its `kobweb` and `kobweb-perf` folders to your skills folder (`~/.claude/skills/` for Claude Code), replacing any older version of these two only, then check that both SKILL.md files are there and tell me how to use them.
+```
+
+Or by hand, for Claude Code:
 
 ```bash
 git clone https://github.com/kdroidFilter/kobweb-skill.git
