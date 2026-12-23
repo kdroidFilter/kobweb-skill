@@ -1,6 +1,6 @@
 # Kobweb: what its speed depends on
 
-Checked against Kobweb 0.26. Kotlin/JS and Compose HTML alone: from "The script" on. Measure an export (`kobwebExport`), never `kobweb run`: the development server sends a script several times larger, with no cache headers.
+Checked against Kobweb 0.26. Measure an export (`kobwebExport`), never `kobweb run`: the development server sends a script several times larger, with no cache headers.
 
 ## The exported page
 

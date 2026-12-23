@@ -100,4 +100,4 @@ Reload and later visits: `localStorage`; the tab only: `sessionStorage`. Always 
 
 ## During the export
 
-A headless browser renders each page once and its HTML is saved at the `load` event, without waiting for data asked by the page: the `web-perf` skill, `references/kobweb.md`, shows how to have it in the HTML. Keep what belongs to a real visitor (sign-in, analytics, random or dated content) behind `if (!AppGlobals.isExporting)`.
+A headless browser renders each page once and its HTML is saved at the `load` event, without waiting for data asked by the page: the `kobweb-perf` skill, `references/kobweb.md`, shows how to have it in the HTML. Keep what belongs to a real visitor (sign-in, analytics, random or dated content) behind `if (!AppGlobals.isExporting)`.

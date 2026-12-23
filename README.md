@@ -1,13 +1,14 @@
-# Kobweb and web performance skills
+# Kobweb skills
 
-An agent skill for writing idiomatic [Kobweb](https://github.com/varabyte/kobweb): typed styles instead of raw CSS, widgets, pages and layouts, build and export, server, and the traps. Checked against Kobweb 0.26.
+Agent skills for [Kobweb](https://github.com/varabyte/kobweb), checked against Kobweb 0.26:
 
-A second skill, `web-perf`, makes a Kobweb site fast: how to measure it, what the export, Silk, the script and Compose HTML cost, what usually gains, what seldom does. Its method holds for any other web app. Its tool, `web-perf/scripts/measure.mjs`, needs Node 22+ and Chrome only.
+- **`kobweb`** writes idiomatic Kobweb: typed styles instead of raw CSS, widgets, pages and layouts, build and export, server, and the traps.
+- **`kobweb-perf`** makes a Kobweb site fast: how to measure it, what the export, Silk, the script and Compose HTML cost, what usually gains, what seldom does. Its tool, `kobweb-perf/scripts/measure.mjs`, needs Node 22+ and Chrome only.
 
 Install them for Claude Code:
 
 ```bash
-cp -R kobweb web-perf ~/.claude/skills/
+cp -R kobweb kobweb-perf ~/.claude/skills/
 ```
 
 ## The CSS converter

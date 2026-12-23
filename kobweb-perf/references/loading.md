@@ -37,7 +37,7 @@ Read it compressed, as downloaded. List by type, largest first.
 
 - Compare bundlers on your own build, compressed, once each is configured: webpack, esbuild and Rolldown end close to one another.
 - **Splitting shortens the tasks, not the download.** ES modules, one `<script type="module">` per part in dependency order (a single tag can run them all in one task), and `modulepreload` for each. Groups by how often they change: language, framework, libraries, app.
-- **Loading by route** is what makes the first download smaller, when the framework allows it.
+- **Loading by route** is what would make the first download smaller. Kobweb 0.26 has none: every page is in the script, so weigh each library.
 - **The cache gain of splitting is fragile.** Each part names the others by hash: a change in a shared part renames all that import it.
 - A wrapper such as UMD, or webpack's module functions, can defer compiling to the page's thread. Plain ES modules compile while they download.
 - After dead code elimination, run the production build: it can remove data that only a private member referenced.
