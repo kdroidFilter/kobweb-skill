@@ -44,7 +44,7 @@ Read it compressed, as downloaded. List by type, largest first.
 
 ## First visit on a phone
 
-An app that draws its content itself shows nothing before its script: seconds on 4G, against under one for a plain HTML page. Trimming a tenth of the weight gives about a tenth of the time. What changes the order of magnitude is the content in the HTML: prerendered, rendered by the server, or written at the edge, with the app taking it over without a flash. Try it on one page first.
+An app that draws its content itself shows nothing before its script: seconds on 4G, against under one for a plain HTML page. Trimming a tenth of the weight gives about a tenth of the time. What changes the order of magnitude is the content in the HTML: prerendered (Kobweb's export, [kobweb.md](kobweb.md)), rendered by the server, or written at the edge, with the app taking it over without a flash. Try it on one page first.
 
 ## Often without gain
 

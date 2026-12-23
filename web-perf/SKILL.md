@@ -1,9 +1,9 @@
 ---
 name: web-perf
-description: Make a web app fast, by measure. Use when a site or web app loads slowly, freezes, stutters or trembles, when its bundle, cache, requests or API are to be optimized, when its speed is to be compared or benchmarked, or when judging how much load its server takes. Kotlin/JS and Compose HTML included.
+description: Make a Kobweb site or app fast, by measure (Kotlin/JS, Compose HTML, Silk, export); its method holds for any web app. Use when one loads slowly, freezes, stutters or trembles, when its bundle, cache, requests or API are to be optimized, when its speed is to be compared or benchmarked, or when judging how much load its server takes.
 ---
 
-# Web performance, by measure
+# Kobweb performance, by measure
 
 The rule under all the others: **a gain exists once measured, before and after, on what the user waits for**. Until then it is an estimate, and is called one. Many promising ideas gain nothing, and many measurements are wrong. The figures given here are orders of magnitude, to rank the ideas: measure your own.
 
@@ -16,7 +16,7 @@ The rule under all the others: **a gain exists once measured, before and after, 
 | Text or layout moves after it shows | **trembling**: placed too early, layout changed after paint | [main-thread.md](references/main-thread.md) |
 | The API answers late even next to it, or under load | **the server** | [server.md](references/server.md) |
 
-On Kotlin/JS, read [kotlin-js.md](references/kotlin-js.md) too.
+**On Kobweb, read [kobweb.md](references/kobweb.md) first**, whatever the row: what the export shows, what Silk costs at start, the script, Compose HTML. The other references hold for any site. On another framework, leave it out.
 
 They don't stand in for one another: a lighter download that came in parallel shows nothing sooner, and shorter tasks don't bring the content. Work on the one the user complains about.
 
@@ -38,7 +38,7 @@ node "$PERF" steps --cpu 4 --profile scenario.mjs http://localhost:8080
 
 What makes a measurement count:
 
-- **The production build.** A development script is several times larger and holds code the release drops.
+- **The production build**: on Kobweb, the static export behind a server that compresses, as the host does. A development script is several times larger and holds code the release drops.
 - **The end the user waits for**: the content seen on screen. A request twice as fast can change nothing there, when something else is waited for.
 - **Real mouse events that must hit.** A script's click that misses reads as 0 ms. A step that finds nothing fails; a surprising 0 is checked with a screenshot.
 - **Variants alternated, on a quiet machine**, 5 samples or more, median and spread. A build or an emulator running adds peaks. A difference smaller than the spread is no result: repeat it.
@@ -57,6 +57,7 @@ The usual gains, in the order worth trying:
 
 | Change | When | Order of magnitude |
 |---|---|---|
+| Kobweb: the content in the exported page, and in its first composition | a first visit shows a spinner or a blank | 0.2 s instead of 1 s on a phone |
 | Fix the slow algorithm the profile names | one function owns the profile | 10 times and more |
 | Ask together what is asked in a row | the API is far | a round trip each |
 | Draw only what changes, a few items per frame | long lists, rich text | from seconds to nothing blocked |
@@ -64,6 +65,7 @@ The usual gains, in the order worth trying:
 | Ask on hover | links to content not loaded yet, with a mouse | 0.2-0.5 s per click |
 | Serve shared static data from the CDN | it comes from a far API | the distance, on a fast network |
 | Open the API's connection with the page (`preconnect`) | its first request comes late | 2-3 round trips, once |
+| Kobweb: `silk-foundation` instead of `kobweb-silk` | none of Silk's widgets is used | up to 45 KB, and a third of an empty page's start |
 | Split the script, one tag per part | one large bundle | longest startup task halved |
 
 Before proposing an idea, read "Often without gain" at the end of its reference.
