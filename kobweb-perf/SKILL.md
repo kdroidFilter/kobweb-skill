@@ -58,6 +58,7 @@ The usual gains, in the order worth trying:
 | Change | When | Order of magnitude |
 |---|---|---|
 | The content in the exported page, and in its first composition | a first visit shows a spinner or a blank | 0.2 s instead of 1 s on a phone |
+| The loaded page kept as HTML and shown while the app starts ([`prerender.mjs`](scripts/prerender.mjs), see [kobweb.md](references/kobweb.md)) | that content comes from an API, and the start is long | 1 s instead of 4 on a phone |
 | Fix the slow algorithm the profile names | one function owns the profile | 10 times and more |
 | Ask together what is asked in a row | the API is far | a round trip each |
 | Draw only what changes, a few items per frame | long lists, rich text | from seconds to nothing blocked |

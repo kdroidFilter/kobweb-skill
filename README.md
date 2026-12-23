@@ -56,6 +56,12 @@ node kobweb/scripts/css2kobweb.cjs styles.css
 node kobweb-perf/scripts/measure.mjs load --mobile --text "words of the page" site=https://example.com
 ```
 
+**Show each page's loaded content while the app starts** (Node 22+ and Chrome; copy it with its config into the site's module, run it after the export):
+
+```bash
+node site/prerender.mjs
+```
+
 **Compare two versions of an app**, canvas or not, screen by screen and animation by animation (Node 22+ and Chrome; its head describes the scenario):
 
 ```bash

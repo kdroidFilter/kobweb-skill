@@ -41,9 +41,27 @@ fun initFirstPageData(ctx: InitKobwebContext) {
 
 The page starts from it: `var data by remember { mutableStateOf(firstPageData?.let(::decode)) }`. Only the route it was exported for reads it, once: a page reached later by a link asks its own. Data that ages is asked again afterwards, in place.
 
+- **Data that comes late, from several requests, or by visitor size and language**: `prerender.mjs`, next section.
 - **Dynamic routes aren't exported**: their visitors wait for the script. Name the most visited with `kobweb.app.export { addExtraRoute(…) }`.
 - **What depends on the visitor** (sign-in, saved color mode, window's width read in Kotlin) can't be in the HTML: choose with CSS what can be, `displayIfAtLeast` rather than `rememberBreakpoint()`.
 - To see the replacement: a `MutationObserver` on `_kobweb-root`, added in the head of a copy of the page, records what the root holds at each change.
+
+### The loaded page, shown while the app starts
+
+[`scripts/prerender.mjs`](../scripts/prerender.mjs) opens each page of the export, lets it load, and keeps the top of its content as HTML, one file per size, system and language. A script in the head shows the visitor's over the root while the app starts under it, then takes it away once the app shows as much. No Kotlin changes. Content painted on two apps, phone on 4G at CPU ÷ 4: 2.9 → 0.6 s and 3.3 → 0.75 s on a first visit; with a service worker too (`kobweb-pwa`), 1.0 → 0.1 s and 0.8 → 0.2 s on a second. Without one, a light app gains nothing on a second visit.
+
+It fits a site whose first screen is much the same for everyone and whose start is long. It does not when the exported page already holds its content, nor for a page made of the visitor's own data. **It takes what the export drew out of the page's HTML**: a page whose text search engines must find in the HTML keeps its export, with the data in it as above.
+
+1. The content must be in a `<main>`. Copy the script and [`prerender.config.mjs`](../scripts/prerender.config.mjs) into the site's module, and fill the config from the code: its breakpoints, its choice of language, what depends on the system.
+2. After each fresh export: `node site/prerender.mjs`. Every shot must be made; "no content" is a wrong `minimum`, a visitor sent elsewhere, or data that never came.
+3. With the script blocked (DevTools › Network › Block request URL), then without, take a picture of each page and lay them side by side: sizes, languages, right to left, dark mode, a new visitor. The passage must not be seen.
+4. Measure with a text of the **first screen**, seen in both variants. On a second visit `measure.mjs` can read hundreds of ms too much: its probe runs on the page's thread, which the script holds right after the paint. When a figure there surprises, ask Chrome for the paint itself: `elementtiming` on the element, a `PerformanceObserver` on `element`, its `renderTime`.
+
+- What the visitor sees is of the day of the export, until the app has drawn its own: publish again when it ages, and leave out what misleads when old. What the app draws at random (colors, order) changes under their eyes: derive it from the data.
+- Links work at once, buttons only once the app is there: the blocked time is unchanged. Say so in the report.
+- The app starts after the shot is painted. A script already in the cache would otherwise hold the thread first, and a second visit would gain nothing.
+- With `kobweb-pwa`: this first, `pwa.mjs` last, and `apart: [/^shots\//]` in its config.
+- **A `font` shorthand holding a variable, followed by `font-feature-settings` or another of its parts, is exported empty** (`font-family: ;`), and the page is drawn in the browser's font until the script runs. Write `font-family`, `font-size`, `line-height` and `font-weight` one by one; `grep -oE '[a-z-]+: ;'` on the exported page finds the others.
 
 ## Silk
 

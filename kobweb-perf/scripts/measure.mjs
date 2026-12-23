@@ -129,6 +129,8 @@ async function withPage(run) {
         if (opt.mobile) {
             await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
             await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+            // A site may choose its content by the system
+            await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36' });
             // Lighthouse's own 4G, applied by DevTools
             await send('Network.emulateNetworkConditions', { offline: false, latency: 165, downloadThroughput: 1012500, uploadThroughput: 168750 });
         }
