@@ -435,11 +435,19 @@ async function prepare(chrome, variant, scenario) {
     };
     // Two real frames after the step: what was drawn reaches the screen
     const advance = async (ms) => { await evaluate(`__clock.advance(${ms})`); await sleep(34); };
-    // The box of a text is the one of the element that holds nothing else
-    const texts = () => evaluate(`[...document.querySelectorAll('body *')].flatMap((e) => {
-        const text = e.childElementCount ? '' : e.textContent.trim(), r = e.getBoundingClientRect();
-        if (!text || !r.width || !r.height || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
-        return [{ text, x: r.x, y: r.y, width: r.width, height: r.height }];
+    // The box of a text is its lines, each as high as its line height, cut by its element: not the element, which can be wider
+    const texts = () => evaluate(`[...document.querySelectorAll('body *:not(script, style)')].flatMap((e) => {
+        const nodes = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+        if (!nodes.length || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
+        const style = getComputedStyle(e), box = e.getBoundingClientRect(), range = document.createRange();
+        const lines = nodes.flatMap((n) => (range.selectNodeContents(n), [...range.getClientRects()])).filter((r) => r.width && r.height);
+        if (!lines.length) return [];
+        const around = (parseFloat(style.lineHeight) || lines[0].height) - lines[0].height;
+        let [left, top] = ['left', 'top'].map((k) => Math.min(...lines.map((r) => r[k]))), [right, bottom] = ['right', 'bottom'].map((k) => Math.max(...lines.map((r) => r[k])));
+        top -= around / 2, bottom += around / 2;
+        if (style.display !== 'inline') left = Math.max(left, box.left), top = Math.max(top, box.top), right = Math.min(right, box.right), bottom = Math.min(bottom, box.bottom);
+        if (right - left < 2 || bottom - top < 2) return [];
+        return [{ text: nodes.map((n) => n.data).join('').trim(), x: left, y: top, width: right - left, height: bottom - top }];
     })`);
     return { errors, actions, picture, advance, texts };
 }
@@ -524,7 +532,8 @@ function layout([before, after]) {
                 const show = (values) => values.map((v) => Number(v.toFixed(1))).join(' ');
                 const a = at < 0 ? null : left.splice(at, 1)[0];
                 const moved = a && box.map((k) => a[k] - b[k]);
-                if (!a || moved.some((d) => Math.abs(d) > 0.5)) console.log(`  ${b.text.slice(0, 40)} | ${show(box.map((k) => b[k]))} | ${a ? show(moved) : 'MISSING'}`);
+                // Compose rounds a text's width up to a whole pixel
+                if (!a || moved.some((d, i) => Math.abs(d) > (i === 2 ? 1 : 0.5))) console.log(`  ${b.text.slice(0, 40)} | ${show(box.map((k) => b[k]))} | ${a ? show(moved) : 'MISSING'}`);
             }
             for (const a of left) console.log(`  ${a.text.slice(0, 40)} | only after, at ${Math.round(a.x)} ${Math.round(a.y)}`);
         }

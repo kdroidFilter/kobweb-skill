@@ -144,6 +144,7 @@ What a pointer does, a keyboard must do: an area one drags takes `tabIndex(0)`, 
 ### Dialogs and fields
 
 - The browser gives `<dialog>` a margin, a border, a padding and a `max-width` and `max-height` a little under the window: undo them all.
+- **Compose rewrites every attribute of an element when one of them depends on a state**, and takes off those it doesn't know: the browser's own `open` goes from a `<dialog>` without `close()`, which leaves it hidden and still modal, the whole page dead under it. A changing attribute is written on the element itself (`element.setAttribute`). Same danger for `<details>` and a field's `value`. Open every dialog twice.
 - `showModal()` focuses the first field, which opens a phone's keyboard: `tabIndex(-1)` and `focus()` on the dialog itself.
 - A `<dialog>` that Compose removes gives the focus back to nobody: keep the element that opened it, and focus it.
 - `popover="auto"` closes at the press, and the click that follows on its button opens it again: ignore a click within 250 ms of the close.

@@ -62,7 +62,7 @@ Done when each one has been compared frame by frame.
 
 ## 7. Compare, and name what is left
 
-Read [compare.md](references/compare.md). [`scripts/compare.mjs`](scripts/compare.mjs) (Node 22+, Chrome, nothing to install) drives both apps through one scenario, with the same clock and the same network answers, and measures pictures and animations.
+Read [compare.md](references/compare.md). [`scripts/compare.mjs`](scripts/compare.mjs) (Node 22+, Chrome, nothing to install) drives both apps through one scenario, with the same clock and the same network answers, and measures pictures and animations. [`scripts/checks.mjs`](scripts/checks.mjs) is a second scenario to fill, for what pictures don't show: names, Tab, dialogs, Back, the API down.
 
 Run every state in every variant: wide and narrow, light and dark. Then every animation.
 

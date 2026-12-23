@@ -39,7 +39,7 @@ Done when the generated files hold every theme, every language and every icon of
 
 Set up the module (`MIGRATE/references/setup.md`), then the shell both looks share, then the shared components, then one screen at a time (`MIGRATE/references/navigation.md`, `mapping.md`, `motion.md`; [reference.md](references/reference.md), "The loop"). An app's back stack becomes addresses: its deep links are a good start for them, and the events its view models send to their parent (`Output`, route classes) become links.
 
-For each screen, before the next: `compare.mjs layout` until the texts are in place, the pictures side by side, **a click on every control**, each in the browser's own terms (a link opens in a new tab, Escape closes, the keyboard reaches it).
+For each screen, before the next: `compare.mjs layout` until the texts are in place, the pictures side by side, **a click on every control** (`checks.mjs`, beside `compare.mjs`, is an example to fill), each in the browser's own terms (a link opens in a new tab, Escape closes, the keyboard reaches it).
 
 Done when every screen and state of the "as is" and "another way" columns is drawn, used, and measured in every variant.
 

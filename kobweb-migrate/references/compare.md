@@ -21,6 +21,7 @@ One file, the states of the inventory as functions. `page.side` tells where the 
 - **The pointer rests** out of everything after each click (`away()`), or one side is hovered and the other is not.
 - **Wait for a text**, then for the network, then for the animations. A picture taken on a busy machine shows a moment, not a state: before looking for the cause of a surprising difference, take it again alone.
 - **Scrolled parts**: `bring('a title', 120)`, on both sides. The same wheel never goes as far in Compose and in a page.
+- **The site's side is the export**, not the development server: live reload keeps a request open, and each picture waits for it.
 - **One Chrome per state**, eight at once at most.
 - A variant whose reference is another build names it: `urls: { before: 'http://localhost:8304' }`.
 
@@ -39,6 +40,8 @@ Traps of the canvas app: a wheel distance is divided by the screen's density; it
 | Lines break elsewhere | glyph widths, a pixel per line: name it. First make sure that the width of the block is the same |
 
 Expect 1 to 3 % on texts from the smoothing alone, more on a page of small text; the pictures say which it is.
+
+**A shared component changed for one screen: shoot them all again.** Fixing a chip on one page widened it on every card of another, by 4 px, which 0.3 % of moved blocks hid and `layout` showed.
 
 ## Frame by frame
 
