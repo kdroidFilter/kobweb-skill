@@ -12,12 +12,12 @@ Five skills that teach AI coding agents, such as Claude Code, to work with [Kobw
 
 ## Examples
 
-Two real apps turned into Kobweb websites with these skills, by Claude Opus 5.6, then both made faster with `kobweb-perf`. Unofficial demos; the code is on the `kobweb` branch of each fork.
+Two real apps turned into Kobweb websites with these skills, by Claude Opus 5.6. Unofficial demos; the code is on the `kobweb` branch of each fork.
 
-| App | Skill | Original | Kobweb website | Code |
+| App | Skills | Original | Kobweb website | Code |
 |---|---|---|---|---|
-| KotlinConf, by JetBrains | `kobweb-migrate` | [Compose web app, on a canvas](https://jetbrains.github.io/kotlinconf-app/) | [Open](https://kdroidfilter.github.io/kotlinconf-app/) | [Fork](https://github.com/kdroidFilter/kotlinconf-app/tree/kobweb) |
-| Komi Store | `kobweb-port` | [Android and desktop app](https://github.com/komi-store/komi-store) | [Open](https://kdroidfilter.github.io/komi-store/) | [Fork](https://github.com/kdroidFilter/komi-store/tree/kobweb) |
+| KotlinConf, by JetBrains | `kobweb-migrate` + `kobweb-perf` | [Compose web app, on a canvas](https://jetbrains.github.io/kotlinconf-app/) | [Open](https://kdroidfilter.github.io/kotlinconf-app/) | [Fork](https://github.com/kdroidFilter/kotlinconf-app/tree/kobweb) |
+| Komi Store | `kobweb-port` + `kobweb-perf` | [Android and desktop app](https://github.com/komi-store/komi-store) | [Open](https://kdroidfilter.github.io/komi-store/) | [Fork](https://github.com/kdroidFilter/komi-store/tree/kobweb) |
 
 ## Install
 
