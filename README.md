@@ -12,7 +12,7 @@ Five skills that teach AI coding agents, such as Claude Code, to work with [Kobw
 
 ## Examples
 
-Two real apps turned into Kobweb websites with these skills, by Claude Opus 5.6. Unofficial demos; the code is on the `kobweb` branch of each fork.
+Two real apps turned into Kobweb websites with these skills, by Claude Opus 5.6, then both made faster with `kobweb-perf`. Unofficial demos; the code is on the `kobweb` branch of each fork.
 
 | App | Skill | Original | Kobweb website | Code |
 |---|---|---|---|---|
