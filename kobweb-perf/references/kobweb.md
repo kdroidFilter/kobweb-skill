@@ -59,6 +59,7 @@ It fits a site whose first screen is much the same for everyone and whose start 
 
 - What the visitor sees is of the day of the export, until the app has drawn its own: publish again when it ages, and leave out what misleads when old. What the app draws at random (colors, order) changes under their eyes: derive it from the data.
 - Links work at once, buttons only once the app is there: the blocked time is unchanged. Say so in the report.
+- Film the swap with animations **on**: under reduced motion, a flicker of the entrance animations doesn't show. No frame may change between the shot and the app.
 - The app starts after the shot is painted. A script already in the cache would otherwise hold the thread first, and a second visit would gain nothing.
 - With `kobweb-pwa`: this first, `pwa.mjs` last, and `apart: [/^shots\//]` in its config.
 - **A `font` shorthand holding a variable, followed by `font-feature-settings` or another of its parts, is exported empty** (`font-family: ;`), and the page is drawn in the browser's font until the script runs. Write `font-family`, `font-size`, `line-height` and `font-weight` one by one; `grep -oE '[a-z-]+: ;'` on the exported page finds the others.

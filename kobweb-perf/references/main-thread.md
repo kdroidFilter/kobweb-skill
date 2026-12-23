@@ -15,7 +15,8 @@ In the order it usually pays:
 ## Fix it
 
 - **Cut long work into tasks.** A loop yields every 8 ms or so, through `scheduler.yield()` or a timer: microtasks stay in the same task. Pure computation can go to a worker, when copying its data costs less.
-- **Draw a few items per frame**, those in sight first, then the rest. Adapt the number to the device: halve it when frames come late (over 34 ms), raise it when on time.
+- **Draw a few items per frame**, those in sight first, then the rest. Adapt the number to the device: halve it when frames come late (over 34 ms), raise it when on time. What isn't drawn yet keeps its place with an estimated height, then with its real one, kept for the next visit: coming back to a long list is then immediate, and lands where it was left.
+- **A scroll restored too early is lost**: a page that waits a frame for its state is still too short, and the browser clamps it to the top. Set it again from a `ResizeObserver` on the body, until it is reached or the visitor scrolls.
 - **Heavy parts of a page on frames of their own**: the frame of the page, then its content, then each side panel.
 - **Long lists grow as they scroll**, or are virtual.
 - **Let what is out of sight rest**: `content-visibility: auto` once laid out, with its true height kept (`contain-intrinsic-block-size: auto …`), so opening a dialog lays out one screen. Set before the first layout, it can make the scroll jump.

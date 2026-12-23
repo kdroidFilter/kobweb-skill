@@ -19,6 +19,11 @@ CSS runs them: a class changes, a transition follows. Kotlin only decides when.
 
 Everything stops under `prefers-reduced-motion: reduce`, except what informs.
 
+**An entrance made with `element.animate(…)` flickers** unless:
+
+- it has `fill: "backwards"`: when the frame is heavy, the browser starts the animation some frames later, and until then the element shows as if finished;
+- it starts in a `DisposableEffect`, before the paint. A `LaunchedEffect` may come a frame after it, with the page already in sight.
+
 ## The curves
 
 | Spec | CSS |
@@ -141,7 +146,7 @@ fun PageComposed(path: String) {
 
 `animateItem` = FLIP: before the change, keep the rectangle of each item on screen, by key (in composition, in a `remember(keys)`); after it (`DisposableEffect(keys)`), animate `translate` from the old place to the new one, opacity for the new items, and put those that left back as `position: fixed` for the time of their exit. A change *above* the list moves its items too: a filter panel that opens.
 
-When items only slide, one `MutationObserver` on the list does it for all of them: it runs after the change and before the paint, compares each item's `offsetLeft`/`offsetTop` with the ones kept, and animates `translate` with `composite: "add"`, so that a second change adds to a slide not finished. A `ResizeObserver` keeps the places again without animating. Pass its options as `json("childList" to true, "subtree" to true)`: Kotlin's `MutationObserverInit(…)` carries a null `attributeFilter`, which the browser refuses.
+When items only slide, one `MutationObserver` on the list does it for all of them: it runs after the change and before the paint, compares each item's `offsetLeft`/`offsetTop` with the ones kept, and animates `translate` with `composite: "add"`, so that a second change adds to a slide not finished. A `ResizeObserver` keeps the places again without animating. Keep the first places only once a frame has shown the list: measured before the layout has placed them, the items slide in from nowhere. Pass its options as `json("childList" to true, "subtree" to true)`: Kotlin's `MutationObserverInit(…)` carries a null `attributeFilter`, which the browser refuses.
 
 ## Hover, press, tooltip
 
